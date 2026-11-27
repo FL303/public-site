@@ -1,0 +1,62 @@
+name: Weekly articles PR
+
+on:
+  schedule:
+    - cron: "0 14 * * 5"   # Fridays 14:00 UTC (15:00 Berlin in winter, 16:00 in summer)
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Look back this many days"
+        default: "7"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM: InternalDeveloperPlatform/public-site
+      GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
+    steps:
+      - name: Check out this fork (for the script)
+        uses: actions/checkout@v4
+        with:
+          path: tool
+
+      - name: Check out upstream main
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.UPSTREAM }}
+          ref: main
+          path: site
+          token: ${{ secrets.UPSTREAM_PR_TOKEN }}
+
+      - name: Add new posts to articles.md
+        id: run
+        run: |
+          python3 tool/.github/scripts/update_articles.py site/content/community/articles.md \
+            --days "${{ github.event.inputs.days || '7' }}" > added.txt 2> warnings.txt || true
+          cat added.txt; cat warnings.txt
+          cd site
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Commit, push and open PR
+        if: steps.run.outputs.changed == 'true'
+        run: |
+          cd site
+          BRANCH="articles-$(date -u +%Y-%m-%d)"
+          git config user.name  "FL303"
+          git config user.email "florian@humanitec.com"
+          git checkout -b "$BRANCH"
+          git add content/community/articles.md
+          git commit -m "Update articles.md"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$BRANCH"
+          {
+            echo "Adds this week's articles from platformengineering.org and weaveintelligence.io."
+            echo; echo '```'; cat ../added.txt; echo '```'
+            if [ -s ../warnings.txt ]; then echo; echo "**Please check:**"; sed 's/^/- /' ../warnings.txt; fi
+          } > ../body.md
+          gh pr create --repo "$UPSTREAM" --base main \
+            --head "${{ github.repository_owner }}:$BRANCH" \
+            --title "Update articles.md" --body-file ../body.md
