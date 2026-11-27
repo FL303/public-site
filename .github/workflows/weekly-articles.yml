@@ -8,6 +8,10 @@ on:
       days:
         description: "Look back this many days"
         default: "7"
+      open_pr:
+        description: "Open the PR right away (otherwise: push the branch for review only)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -57,6 +61,21 @@ jobs:
             echo; echo '```'; cat ../added.txt; echo '```'
             if [ -s ../warnings.txt ]; then echo; echo "**Please check:**"; sed 's/^/- /' ../warnings.txt; fi
           } > ../body.md
-          gh pr create --repo "$UPSTREAM" --base main \
-            --head "${{ github.repository_owner }}:$BRANCH" \
-            --title "Update articles.md" --body-file ../body.md
+          COMPARE="https://github.com/$UPSTREAM/compare/main...${{ github.repository_owner }}:${{ github.event.repository.name }}:$BRANCH?expand=1&title=Update+articles.md"
+          if [ "${{ github.event.inputs.open_pr }}" = "true" ]; then
+            gh pr create --repo "$UPSTREAM" --base main \
+              --head "${{ github.repository_owner }}:$BRANCH" \
+              --title "Update articles.md" --body-file ../body.md
+          else
+            {
+              echo "## Ready for review (no PR opened yet)"
+              echo
+              echo "Branch \`$BRANCH\` is in your fork. Review the change, then click **Create pull request**:"
+              echo
+              echo "**[Review and open the PR]($COMPARE)**"
+              echo
+              echo "### PR description (copy into the PR)"
+              echo
+              cat ../body.md
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
