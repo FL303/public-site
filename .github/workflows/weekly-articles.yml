@@ -39,7 +39,7 @@ jobs:
       - name: Add new posts to articles.md
         id: run
         run: |
-          python3 tool/.github/scripts/update_articles.py site/content/community/articles.md \
+          python3 tool/.github/workflows/scripts/update_articles.py site/content/community/articles.md \
             --days "${{ github.event.inputs.days || '7' }}" > added.txt 2> warnings.txt || true
           cat added.txt; cat warnings.txt
           cd site
