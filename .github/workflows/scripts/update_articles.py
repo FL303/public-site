@@ -134,6 +134,25 @@ def weave_posts(since):
                "authors": authors}
 
 
+def dedupe(md):
+    """Drop repeated links within the same year section (keeps the first one)."""
+    out, seen, removed = [], set(), []
+    for line in md.splitlines(keepends=True):
+        if line.startswith("## "):
+            seen = set()
+        m = re.match(r"- \[.*?\]\((https?://[^)\s]+)\)", line)
+        if m:
+            key = norm_url(m.group(1))
+            if key in seen:
+                removed.append(line.strip())
+                continue
+            seen.add(key)
+        out.append(line)
+    for r in removed:
+        warnings.append(f"removed duplicate: {r}")
+    return "".join(out)
+
+
 # ---------- main ----------
 
 def main():
@@ -142,7 +161,8 @@ def main():
     ap.add_argument("--days", type=int, default=7)
     args = ap.parse_args()
 
-    md = open(args.articles_md, encoding="utf-8").read()
+    original = open(args.articles_md, encoding="utf-8").read()
+    md = dedupe(original)
     existing = {norm_url(u) for u in re.findall(r"\]\((https?://[^)\s]+)\)", md)}
     since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=args.days)
 
@@ -175,6 +195,7 @@ def main():
             m = re.search(r"^## \d{4}\s*$", md, re.M)
             block = heading + "\n".join(lines) + "\n\n"
             md = md[: m.start()] + block + md[m.start():] if m else md + "\n" + block
+    if md != original:
         open(args.articles_md, "w", encoding="utf-8").write(md)
 
     print("\n".join(lines) if lines else "No new posts.")
