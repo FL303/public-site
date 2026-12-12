@@ -9,6 +9,9 @@ weight=30
 _Here we provide a repository of the latest and greatest blog posts and articles all about Internal Developer Platforms (IDP). Wrote an amazing piece and like to have it included? [Submit a pull request!]({{< relref "/#how-to-contribute-to-internal-developer-platform" >}})_
 
 ## 2026
+- [8 observability platform engineering predictions for 2027–2030](https://weaveintelligence.io/blog/8-observability-platform-engineering-predictions-2027-2030) *Florian Lipp, Senior Analyst @ Weave Intelligence*
+- [The AI software factory is the next stage in the evolution of platforms](https://platformengineering.org/blog/ai-software-factory-next-stage-evolution-of-platforms) *Sam Barlien, Head of Ecosystem @ Platform Engineering*
+- [Four signs your infrastructure workflows have outgrown glue logic](https://platformengineering.org/blog/four-signs-infrastructure-workflows-outgrown-glue-logic) *Melissa Sussmann, Product Marketing Lead @ Kestra*
 - [Why platform teams are building Agentic Engineering Platforms (AEPs) now](https://platformengineering.org/blog/why-platform-teams-are-building-agentic-engineering-platforms-now) *Sam Barlien, Head of Ecosystem @ Platform Engineering*
 - [5 FinOps platform engineering predictions for 2027–2030](https://weaveintelligence.io/blog/5-finops-platform-engineering-predictions-2027-2030) *Florian Lipp, Senior Analyst @ Weave Intelligence*
 - [Introducing Agent Substrate: Running millions of agents on Kubernetes](https://platformengineering.org/blog/introducing-agent-substrate-running-millions-of-agents-on-kubernetes) *Abdel Sghiouar, Cloud Developer Advocate @ Google Cloud*
